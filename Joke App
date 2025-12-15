@@ -1,0 +1,66 @@
+import requests
+import customtkinter as ctk
+from tkinter import messagebox
+API_URL_SIMPLE = "https://v2.jokeapi.dev/joke/Any?safe-mode&type=single"
+def fetch_and_display_data():
+    """
+    Implements the core steps: Access API, Parse Data, and Display.
+    """
+    data_text_var.set("Fetching data from API...")
+    app.update()
+    try:
+        response = requests.get(API_URL_SIMPLE, timeout=10)
+        response.raise_for_status() 
+        joke_data = response.json()
+        if joke_data.get('error'):
+            data_content = f"API Error: {joke_data.get('message', 'An unknown error occurred.')}"
+        
+        else:
+            category = joke_data.get('category', 'N/A')
+            joke_text = joke_data.get('joke', 'No data found.')
+            data_content = (
+                f"Category: {category}\n"
+                f"\n"
+                f"{joke_text}"
+            )
+        data_text_var.set(data_content)
+    except requests.exceptions.RequestException as e:
+        error_message = f"Connection Error: Could not reach the API."
+        data_text_var.set("ERROR: Check network connection.")
+        messagebox.showerror("Network Error", error_message)
+ctk.set_appearance_mode("Light")
+ctk.set_default_color_theme("blue") 
+
+app = ctk.CTk()
+app.title("Jokes for you")
+app.geometry("500x300")
+app.resizable(False, False) 
+app.configure(fg_color="#ADD8E6")
+
+data_text_var = ctk.StringVar(value="Press the button to fetch data from the Joke API.")
+title_label = ctk.CTkLabel(app, 
+                           text="Jokes for you", 
+                           font=("Arial", 18, "bold"),
+                           text_color="#050505")
+title_label.pack(pady=(20, 10))
+data_label = ctk.CTkLabel(app, 
+                          textvariable=data_text_var, 
+                          wraplength=450,
+                          justify='center',
+                          height=100, 
+                          fg_color="#2E2E2E",
+                          text_color="white",
+                          corner_radius=10,
+                          font=("Courier New", 12)
+                         ) 
+data_label.pack(pady=10, padx=20, fill='x')
+fetch_button = ctk.CTkButton(app, 
+                             text="Fetch Data", 
+                             command=fetch_and_display_data,
+                             font=("Arial", 14, "bold"),
+                             fg_color="#007ACC",
+                             hover_color="#005A99"
+                            )
+fetch_button.pack(pady=20)
+if __name__ == '__main__':
+    app.mainloop()
